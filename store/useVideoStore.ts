@@ -1,10 +1,12 @@
-// app/api/videoApi.ts
-import { useQueryClient, useMutation } from '@tanstack/react-query';
-import * as FileSystem from 'expo-file-system';
-import * as TrimVideo from 'expo-trim-video';
+import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { trimVideoFile } from "../lib/trimVideo";
 
-
-
+/**
+ * React-Query mutation that trims a video and invalidates the videos cache.
+ *
+ * Previously this file contained its own trim implementation; it now delegates
+ * to the shared `trimVideoFile` helper in lib/trimVideo.ts.
+ */
 export function useTrimVideo() {
   const queryClient = useQueryClient();
 
@@ -18,22 +20,12 @@ export function useTrimVideo() {
       start: number;
       end: number;
     }) => {
-      // 🔧 FileSystem tipleri eksikse 'as any' ile erişim sağla
-      const fs = FileSystem as any;
-      const cacheDir = fs.cacheDirectory || fs.documentDirectory;
-      const outputUri = `${cacheDir}trimmed_${Date.now()}.mp4`;
-
-      // 🎬 Videoyu kırp
-      await (TrimVideo as any).trim(uri, { start, end, outputUri });
-
-
-      // 📁 Yeni dosyanın yolunu döndür
-      return { fileUri: outputUri };
+      const fileUri = await trimVideoFile(uri, start, end);
+      return { fileUri };
     },
 
-    // ✅ Başarılı olduğunda cache'i temizle
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['videos'] });
+      queryClient.invalidateQueries({ queryKey: ["videos"] });
     },
   });
 }

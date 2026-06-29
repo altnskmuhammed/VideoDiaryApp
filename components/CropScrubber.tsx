@@ -1,6 +1,7 @@
-import React from 'react';
-import { View, Text } from 'react-native';
-import MultiSlider from '@ptomasroos/react-native-multi-slider';
+import React from "react";
+import { View, Text } from "react-native";
+import MultiSlider from "@ptomasroos/react-native-multi-slider";
+import { colors, spacing } from "../lib/theme";
 
 interface Props {
   duration: number;
@@ -18,8 +19,14 @@ export default function CropScrubber({ duration, onChange }: Props) {
   };
 
   return (
-    <View style={{ marginTop: 24 }}>
-      <Text style={{ color: 'white', textAlign: 'center', marginBottom: 8 }}>
+    <View style={{ marginTop: spacing.xxl }}>
+      <Text
+        style={{
+          color: colors.textPrimary,
+          textAlign: "center",
+          marginBottom: spacing.sm,
+        }}
+      >
         Start: {values[0].toFixed(1)}s — End: {values[1].toFixed(1)}s
       </Text>
       <MultiSlider
@@ -29,10 +36,10 @@ export default function CropScrubber({ duration, onChange }: Props) {
         step={0.1}
         sliderLength={300}
         onValuesChange={handleChange}
-        selectedStyle={{ backgroundColor: '#ef4444' }}
-        unselectedStyle={{ backgroundColor: '#555' }}
-        markerStyle={{ backgroundColor: '#ef4444' }}
-        containerStyle={{ alignSelf: 'center' }}
+        selectedStyle={{ backgroundColor: colors.primary }}
+        unselectedStyle={{ backgroundColor: colors.sliderUnselected }}
+        markerStyle={{ backgroundColor: colors.primary }}
+        containerStyle={{ alignSelf: "center" }}
       />
     </View>
   );
