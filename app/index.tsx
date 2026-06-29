@@ -7,7 +7,14 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 async function getVideos() {
   const data = await AsyncStorage.getItem("videos");
-  return data ? JSON.parse(data) : [];
+  if (!data) return [];
+  try {
+    return JSON.parse(data);
+  } catch {
+    console.error("Corrupted video list in storage, resetting");
+    await AsyncStorage.removeItem("videos");
+    return [];
+  }
 }
 
 export default function VideoList() {

@@ -18,22 +18,22 @@ export function useTrimVideo() {
       start: number;
       end: number;
     }) => {
-      // 🔧 FileSystem tipleri eksikse 'as any' ile erişim sağla
       const fs = FileSystem as any;
       const cacheDir = fs.cacheDirectory || fs.documentDirectory;
+      if (!cacheDir) {
+        throw new Error("No cache or document directory available for trimming.");
+      }
       const outputUri = `${cacheDir}trimmed_${Date.now()}.mp4`;
 
-      // 🎬 Videoyu kırp
       await (TrimVideo as any).trim(uri, { start, end, outputUri });
 
-
-      // 📁 Yeni dosyanın yolunu döndür
       return { fileUri: outputUri };
     },
-
-    // ✅ Başarılı olduğunda cache'i temizle
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['videos'] });
+    },
+    onError: (err) => {
+      console.error("Trim mutation failed:", err);
     },
   });
 }
