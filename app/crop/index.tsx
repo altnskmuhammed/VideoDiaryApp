@@ -18,13 +18,13 @@ export default function CropStart() {
       if (!result.canceled && result.assets && result.assets.length > 0) {
         const file = result.assets[0]
         setVideoUri(file.uri);
-        console.log(file.uri);
+        if (__DEV__) console.log(file.uri);
         
       } else {
-        console.log('Kullanıcı iptal etti')
+        if (__DEV__) console.log('Kullanıcı iptal etti')
       }
     } catch (err) {
-      console.error('Video seçimi sırasında hata:', err)
+      if (__DEV__) console.error('Video seçimi sırasında hata:', err)
     }
   }
 

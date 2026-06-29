@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { VideoView, createVideoPlayer } from "expo-video";
+import { safeJsonParse } from "../../lib/validation";
 
 export default function VideoDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -13,7 +14,7 @@ export default function VideoDetails() {
   React.useEffect(() => {
     const loadVideo = async () => {
       const data = await AsyncStorage.getItem("videos");
-      const list = data ? JSON.parse(data) : [];
+      const list = safeJsonParse(data, []);
       const found = list.find((v: any) => v.id === id);
 
       if (found) {

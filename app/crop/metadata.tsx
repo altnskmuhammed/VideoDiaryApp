@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { v4 as uuidv4 } from "uuid";
+import { VideoMetadataSchema, safeJsonParse } from "../../lib/validation";
 
 export default function MetadataStep() {
   const { uri } = useLocalSearchParams<{ uri: string }>();
@@ -18,7 +19,7 @@ export default function MetadataStep() {
   const saveVideoMutation = useMutation({
     mutationFn: async (newVideo: any) => {
       const existing = await AsyncStorage.getItem("videos");
-      const videos = existing ? JSON.parse(existing) : [];
+      const videos = safeJsonParse(existing, []);
       const updated = [...videos, newVideo];
       await AsyncStorage.setItem("videos", JSON.stringify(updated));
       return updated;
@@ -33,10 +34,16 @@ export default function MetadataStep() {
   const handleCrop = async () => {
     if (!uri) return Alert.alert("No video selected");
 
+    const result = VideoMetadataSchema.safeParse({ name: name || "Untitled Video", description });
+    if (!result.success) {
+      const msg = result.error.issues.map((i) => i.message).join("\n");
+      return Alert.alert("Validation Error", msg);
+    }
+
     const newItem = {
       id: uuidv4(),
-      name: name || "Untitled Video",
-      description,
+      name: result.data.name,
+      description: result.data.description,
       fileUri: uri,
       durationSeconds: 5,
       createdAt: new Date().toISOString(),
@@ -56,6 +63,7 @@ export default function MetadataStep() {
         placeholderTextColor="#9ca3af"
         value={name}
         onChangeText={setName}
+        maxLength={100}
         style={{
           marginTop: 12,
           padding: 10,
@@ -71,6 +79,7 @@ export default function MetadataStep() {
         placeholderTextColor="#9ca3af"
         value={description}
         onChangeText={setDescription}
+        maxLength={500}
         style={{
           marginTop: 8,
           padding: 10,

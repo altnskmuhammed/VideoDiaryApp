@@ -18,10 +18,10 @@ async function ensureContentUri(fileUri: string): Promise<string> {
 
 
     const contentUri = asset.uri || asset.localUri || fileUri;
-    console.log("📂 Converted (content/file) URI =", contentUri);
+    if (__DEV__) console.log("📂 Converted (content/file) URI =", contentUri);
     return contentUri;
   } catch (e) {
-    console.warn("⚠️ ensureContentUri fallback:", e);
+    if (__DEV__) console.warn("⚠️ ensureContentUri fallback:", e);
     return fileUri;
   }
 }
@@ -33,7 +33,7 @@ export async function trimVideoFile(uri: string, start: number, end: number) {
   const inputUri = await ensureContentUri(uri);
 
  
-  console.log("🎬 trimVideo input =", inputUri);
+  if (__DEV__) console.log("🎬 trimVideo input =", inputUri);
   const result = await trimVideo({
     uri: inputUri,   
     start,
@@ -41,7 +41,7 @@ export async function trimVideoFile(uri: string, start: number, end: number) {
   });
 
   
-  console.log("✅ Trim success, output uri =", result?.uri);
+  if (__DEV__) console.log("✅ Trim success, output uri =", result?.uri);
   if (!result?.uri) {
     throw new Error("Trim returned no uri");
   }

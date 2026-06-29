@@ -4,10 +4,11 @@ import { View, Text, FlatList, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { safeJsonParse } from "../lib/validation";
 
 async function getVideos() {
   const data = await AsyncStorage.getItem("videos");
-  return data ? JSON.parse(data) : [];
+  return safeJsonParse(data, []);
 }
 
 export default function VideoList() {

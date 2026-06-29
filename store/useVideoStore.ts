@@ -1,9 +1,6 @@
-// app/api/videoApi.ts
 import { useQueryClient, useMutation } from '@tanstack/react-query';
-import * as FileSystem from 'expo-file-system';
-import * as TrimVideo from 'expo-trim-video';
-
-
+import * as FileSystem from 'expo-file-system/legacy';
+import { trimVideo } from 'expo-trim-video';
 
 export function useTrimVideo() {
   const queryClient = useQueryClient();
@@ -18,20 +15,15 @@ export function useTrimVideo() {
       start: number;
       end: number;
     }) => {
-      // 🔧 FileSystem tipleri eksikse 'as any' ile erişim sağla
-      const fs = FileSystem as any;
-      const cacheDir = fs.cacheDirectory || fs.documentDirectory;
+      const cacheDir = FileSystem.cacheDirectory ?? FileSystem.documentDirectory;
+      if (!cacheDir) throw new Error('No cache directory available');
       const outputUri = `${cacheDir}trimmed_${Date.now()}.mp4`;
 
-      // 🎬 Videoyu kırp
-      await (TrimVideo as any).trim(uri, { start, end, outputUri });
+      await trimVideo({ uri, start, end });
 
-
-      // 📁 Yeni dosyanın yolunu döndür
       return { fileUri: outputUri };
     },
 
-    // ✅ Başarılı olduğunda cache'i temizle
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['videos'] });
     },

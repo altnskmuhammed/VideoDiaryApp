@@ -15,22 +15,22 @@ export default function TrimStep() {
   const [loading, setLoading] = React.useState(false);
 
   const handleTrim = async () => {
-    console.log("🎬 handleTrim uri =", uri);
+    if (__DEV__) console.log("🎬 handleTrim uri =", uri);
     if (!uri) return Alert.alert("❌", "Video URI bulunamadı");
   
     setLoading(true);
     try {
       const trimmedUri = await trimVideoFile(uri, start, end);
-      console.log("✅ Trimmed file:", trimmedUri);
+      if (__DEV__) console.log("✅ Trimmed file:", trimmedUri);
   
-      Alert.alert("✅ Trim complete", `Saved at: ${trimmedUri}`);
+      Alert.alert("✅ Trim complete", "Video trimmed successfully.");
   
       router.push({
         pathname: "/crop/metadata",
         params: { uri: trimmedUri },
       });
     } catch (err) {
-      console.error("❌ Trim failed:", err);
+      if (__DEV__) console.error("❌ Trim failed:", err);
       Alert.alert("❌ Trim failed", String(err));
     } finally {
       setLoading(false);
