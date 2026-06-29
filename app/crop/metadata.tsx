@@ -2,9 +2,11 @@ import React from "react";
 import "react-native-get-random-values";
 import { View, Text, TextInput, TouchableOpacity, Alert } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { v4 as uuidv4 } from "uuid";
+import { addVideo } from "../../lib/videoStorage";
+import { commonStyles } from "../../lib/styles";
+import { colors, spacing } from "../../lib/theme";
 
 export default function MetadataStep() {
   const { uri } = useLocalSearchParams<{ uri: string }>();
@@ -14,15 +16,8 @@ export default function MetadataStep() {
   const [name, setName] = React.useState("");
   const [description, setDescription] = React.useState("");
 
-  // 🔹 AsyncStorage’a video kaydetme mutation’ı
   const saveVideoMutation = useMutation({
-    mutationFn: async (newVideo: any) => {
-      const existing = await AsyncStorage.getItem("videos");
-      const videos = existing ? JSON.parse(existing) : [];
-      const updated = [...videos, newVideo];
-      await AsyncStorage.setItem("videos", JSON.stringify(updated));
-      return updated;
-    },
+    mutationFn: addVideo,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["videos"] });
       Alert.alert("Saved", "Video added to list!");
@@ -33,67 +28,39 @@ export default function MetadataStep() {
   const handleCrop = async () => {
     if (!uri) return Alert.alert("No video selected");
 
-    const newItem = {
+    saveVideoMutation.mutate({
       id: uuidv4(),
       name: name || "Untitled Video",
       description,
       fileUri: uri,
       durationSeconds: 5,
       createdAt: new Date().toISOString(),
-    };
-
-    saveVideoMutation.mutate(newItem);
+    });
   };
 
   return (
-    <View style={{ flex: 1, padding: 16, backgroundColor: "#0f0f0f" }}>
-      <Text style={{ fontSize: 20, fontWeight: "700", color: "white" }}>
-        Metadata & Crop
-      </Text>
+    <View style={commonStyles.screen}>
+      <Text style={commonStyles.title}>Metadata & Crop</Text>
 
       <TextInput
         placeholder="Name"
-        placeholderTextColor="#9ca3af"
+        placeholderTextColor={colors.textSecondary}
         value={name}
         onChangeText={setName}
-        style={{
-          marginTop: 12,
-          padding: 10,
-          borderWidth: 1,
-          borderColor: "#3f3f46",
-          borderRadius: 8,
-          color: "white",
-        }}
+        style={[commonStyles.input, { marginTop: spacing.md }]}
       />
 
       <TextInput
         placeholder="Description"
-        placeholderTextColor="#9ca3af"
+        placeholderTextColor={colors.textSecondary}
         value={description}
         onChangeText={setDescription}
-        style={{
-          marginTop: 8,
-          padding: 10,
-          borderWidth: 1,
-          borderColor: "#3f3f46",
-          borderRadius: 8,
-          height: 100,
-          color: "white",
-        }}
+        style={[commonStyles.input, { marginTop: spacing.sm, height: 100 }]}
         multiline
       />
 
-      <TouchableOpacity
-        onPress={handleCrop}
-        style={{
-          marginTop: 16,
-          padding: 12,
-          backgroundColor: "#ef4444",
-          borderRadius: 8,
-          alignItems: "center",
-        }}
-      >
-        <Text style={{ color: "white", fontWeight: "600" }}>Save Metadata</Text>
+      <TouchableOpacity onPress={handleCrop} style={commonStyles.button}>
+        <Text style={commonStyles.buttonText}>Save Metadata</Text>
       </TouchableOpacity>
     </View>
   );

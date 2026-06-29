@@ -1,29 +1,20 @@
-// components/VideoPlayer.tsx
-import React from 'react';
-import { View } from 'react-native';
-import { VideoView, useVideoPlayer } from 'expo-video';
+import React from "react";
+import { View } from "react-native";
+import { VideoView, useVideoPlayer } from "expo-video";
+import { commonStyles } from "../lib/styles";
 
 export default function VideoPlayer({ uri }: { uri: string }) {
-  // VideoPlayer nesnesi oluştur
-  const player = useVideoPlayer(uri, player => {
-    player.loop = true;
+  const player = useVideoPlayer(uri, (p) => {
+    p.loop = true;
   });
 
   return (
-    <View
-      style={{
-        width: '100%',
-        height: 220,
-        backgroundColor: '#000',
-        borderRadius: 8,
-        overflow: 'hidden',
-      }}
-    >
+    <View style={[commonStyles.videoContainer, { height: 220 }]}>
       <VideoView
-        style={{ width: '100%', height: '100%' }}
+        style={{ width: "100%", height: "100%" }}
         player={player}
-        nativeControls  
-         contentFit="cover"
+        nativeControls
+        contentFit="cover"
       />
     </View>
   );
