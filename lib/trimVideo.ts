@@ -6,24 +6,29 @@ import { Platform } from "react-native";
 
 async function ensureContentUri(fileUri: string): Promise<string> {
   if (Platform.OS !== "android") return fileUri;
-  try {
-    const perm = await MediaLibrary.requestPermissionsAsync();
-    if (!perm.granted) throw new Error("MediaLibrary permission denied");
 
-    
-    const destPath = `${FileSystem.cacheDirectory}temp_${Date.now()}.mp4`;
-    await FileSystem.copyAsync({ from: fileUri, to: destPath });
-
-    const asset = await MediaLibrary.createAssetAsync(destPath);
-
-
-    const contentUri = asset.uri || asset.localUri || fileUri;
-    console.log("📂 Converted (content/file) URI =", contentUri);
-    return contentUri;
-  } catch (e) {
-    console.warn("⚠️ ensureContentUri fallback:", e);
-    return fileUri;
+  const perm = await MediaLibrary.requestPermissionsAsync();
+  if (!perm.granted) {
+    throw new Error(
+      "Media library permission is required to process videos on Android."
+    );
   }
+
+  const destPath = `${FileSystem.cacheDirectory}temp_${Date.now()}.mp4`;
+  try {
+    await FileSystem.copyAsync({ from: fileUri, to: destPath });
+  } catch (e) {
+    throw new Error(
+      `Failed to copy video to cache: ${e instanceof Error ? e.message : String(e)}`
+    );
+  }
+
+  const asset = await MediaLibrary.createAssetAsync(destPath);
+  const contentUri = asset.uri;
+  if (!contentUri) {
+    throw new Error("MediaLibrary returned no URI for the created asset.");
+  }
+  return contentUri;
 }
 
 export async function trimVideoFile(uri: string, start: number, end: number) {

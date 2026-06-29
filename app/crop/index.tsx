@@ -1,6 +1,6 @@
 // app/crop/index.tsx
 import React from 'react'
-import { View, Text, TouchableOpacity } from 'react-native'
+import { View, Text, TouchableOpacity, Alert } from 'react-native'
 import * as DocumentPicker from 'expo-document-picker'
 import { useRouter } from 'expo-router'
 
@@ -24,7 +24,8 @@ export default function CropStart() {
         console.log('Kullanıcı iptal etti')
       }
     } catch (err) {
-      console.error('Video seçimi sırasında hata:', err)
+      console.error('Video selection error:', err)
+      Alert.alert('Error', 'Failed to pick video. Please try again.')
     }
   }
 

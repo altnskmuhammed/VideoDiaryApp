@@ -18,7 +18,15 @@ export default function MetadataStep() {
   const saveVideoMutation = useMutation({
     mutationFn: async (newVideo: any) => {
       const existing = await AsyncStorage.getItem("videos");
-      const videos = existing ? JSON.parse(existing) : [];
+      let videos: any[] = [];
+      if (existing) {
+        try {
+          videos = JSON.parse(existing);
+        } catch {
+          console.error("Corrupted video list in storage, resetting");
+          videos = [];
+        }
+      }
       const updated = [...videos, newVideo];
       await AsyncStorage.setItem("videos", JSON.stringify(updated));
       return updated;
@@ -27,6 +35,10 @@ export default function MetadataStep() {
       queryClient.invalidateQueries({ queryKey: ["videos"] });
       Alert.alert("Saved", "Video added to list!");
       router.replace("/");
+    },
+    onError: (err) => {
+      console.error("Failed to save video:", err);
+      Alert.alert("Error", "Failed to save video. Please try again.");
     },
   });
 
